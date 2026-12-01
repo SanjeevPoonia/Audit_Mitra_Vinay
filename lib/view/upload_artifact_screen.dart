@@ -19,6 +19,7 @@ import 'package:toast/toast.dart';
 
 import 'MarkAttendanceScreen.dart';
 import 'login_screen.dart';
+import 'package:file_picker/file_picker.dart';
 
 class UploadArtifactScreen extends StatefulWidget
 {
@@ -31,6 +32,7 @@ class ArtifactState extends State<UploadArtifactScreen>
 {
   final ImagePicker _imagePicker = ImagePicker();
   List<XFile> imageList=[];
+  List<PlatformFile> audioList = [];
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +75,7 @@ class ArtifactState extends State<UploadArtifactScreen>
             ),
 
             SizedBox(height: 16),
-            Padding(
+           /* Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
                 children: [
@@ -105,7 +107,7 @@ class ArtifactState extends State<UploadArtifactScreen>
                                           borderRadius: BorderRadius.circular(4.0),
                                         ))),
                                 onPressed: () async {
-                               /*   final XFile? pickedFile = await _imagePicker.pickImage(
+                               *//*   final XFile? pickedFile = await _imagePicker.pickImage(
                                       source: ImageSource.camera);
                                   if (pickedFile != null) {
                                     imageList.add(pickedFile);
@@ -115,7 +117,7 @@ class ArtifactState extends State<UploadArtifactScreen>
 
                                     });
 
-                                  }*/
+                                  }*//*
 
                            final data = await Navigator.push(context, MaterialPageRoute(builder: (context)=>MarkAttendanceScreen()));
 
@@ -215,11 +217,142 @@ class ArtifactState extends State<UploadArtifactScreen>
                       flex: 1),
                 ],
               ),
-            ),
+            ),*/
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                children: [
 
+                  // IMAGE / ARTIFACT
+                  Expanded(
+                    child: SizedBox(
+                      height: 48,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF708096),
+                          foregroundColor: Colors.white,
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: () async {
+
+                          final data = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  MarkAttendanceScreen(),
+                            ),
+                          );
+
+                          if (data != null) {
+
+                            setState(() {
+                              imageList.add(data);
+                            });
+
+                            print(
+                              'Selected Image Path: ${data.path}',
+                            );
+                          }
+                        },
+                        icon: const Icon(
+                          Icons.image_outlined,
+                          size: 20,
+                        ),
+                        label: const Text(
+                          "Capture Image",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 10),
+
+                  // AUDIO
+                  Expanded(
+                    child: SizedBox(
+                      height: 48,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.blueColor,
+                          foregroundColor: Colors.white,
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: pickAudio,
+                        icon: const Icon(
+                          Icons.audiotrack_rounded,
+                          size: 20,
+                        ),
+                        label: const Text(
+                          "Select Audio",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10,),
+
+                  //Upload Button
+                  Expanded(
+                    child: imageList.isEmpty && audioList.isEmpty
+                        ? Container()
+                        : Card(
+                      elevation: 2,
+                      shadowColor: Colors.grey,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: SizedBox(
+                        height: 48,
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.themeColor,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          onPressed: () {
+
+                            if (widget.auditID == "") {
+                              saveAllArtifacts();
+                            } else {
+                              uploadAllArtifacts();
+                            }
+
+                          },
+                          child: Text(
+                            widget.auditID == ""
+                                ? "SAVE"
+                                : "UPLOAD",
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             SizedBox(height: 10),
 
-            Expanded(child: ListView.builder(
+           /* Expanded(child: ListView.builder(
                 itemCount: imageList.length,
                 itemBuilder: (BuildContext context,int pos)
             {
@@ -295,12 +428,239 @@ class ArtifactState extends State<UploadArtifactScreen>
             }
 
 
-            ))
+            ))*/
+            Expanded(
+              child: ListView(
+                children: [
+
+                  // IMAGE LIST
+                  ...List.generate(
+                    imageList.length,
+                        (pos) {
+                      return buildImageItem(pos);
+                    },
+                  ),
+
+                  // AUDIO LIST
+                  ...List.generate(
+                    audioList.length,
+                        (pos) {
+                      return buildAudioItem(pos);
+                    },
+                  ),
+
+                ],
+              ),
+            ),
 
           ],
         ),
       ),
     );
+  }
+  Widget buildAudioItem(int pos) {
+
+    final audio = audioList[pos];
+
+    return Card(
+      margin: const EdgeInsets.symmetric(
+        horizontal: 15,
+        vertical: 5,
+      ),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+
+            Container(
+              height: 45,
+              width: 45,
+              decoration: BoxDecoration(
+                color: AppTheme.themeColor.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                Icons.audiotrack_rounded,
+                color: AppTheme.themeColor,
+                size: 25,
+              ),
+            ),
+
+            const SizedBox(width: 12),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment:
+                CrossAxisAlignment.start,
+                children: [
+
+                  Text(
+                    audio.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+
+                  const SizedBox(height: 4),
+
+                  Text(
+                    formatFileSize(audio.size),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            IconButton(
+              onPressed: () {
+
+                setState(() {
+                  audioList.removeAt(pos);
+                });
+
+              },
+              icon: const Icon(
+                Icons.delete_outline,
+                color: Colors.red,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  String formatFileSize(int bytes) {
+
+    if (bytes <= 0) {
+      return "0 KB";
+    }
+
+    if (bytes < 1024) {
+      return "$bytes B";
+    }
+
+    if (bytes < 1024 * 1024) {
+      return "${(bytes / 1024).toStringAsFixed(1)} KB";
+    }
+
+    return "${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB";
+  }
+  Widget buildImageItem(int pos) {
+
+    return Card(
+      margin: const EdgeInsets.symmetric(
+        horizontal: 15,
+        vertical: 5,
+      ),
+      elevation: 3,
+      child: Column(
+        children: [
+
+          const SizedBox(height: 5),
+
+          SizedBox(
+            height: 200,
+            width: double.infinity,
+            child: Image.file(
+              File(imageList[pos].path),
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 10,
+            ),
+            child: Row(
+              children: [
+
+                Expanded(
+                  child: Text(
+                    imageList[pos]
+                        .path
+                        .split('/')
+                        .last,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+
+                TextButton(
+                  onPressed: () {
+
+                    setState(() {
+                      imageList.removeAt(pos);
+                    });
+
+                  },
+                  child: const Text(
+                    "Remove",
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+  Future<void> pickAudio() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: [
+          'mp3',
+          'wav',
+          'm4a',
+          'aac',
+          'ogg',
+          'flac',
+          'amr',
+        ],
+        allowMultiple: true,
+      );
+
+      if (result == null || result.files.isEmpty) {
+        return;
+      }
+
+      setState(() {
+        audioList.addAll(
+          result.files.where(
+                (file) => file.path != null,
+          ),
+        );
+      });
+
+    } catch (e) {
+
+      log("Audio picker error: $e");
+
+      Toast.show(
+        "Unable to select audio",
+        duration: Toast.lengthLong,
+        gravity: Toast.bottom,
+        backgroundColor: Colors.red,
+      );
+    }
   }
   Future<void> _openImagePicker(BuildContext context) async {
     showModalBottomSheet(
@@ -365,66 +725,296 @@ class ArtifactState extends State<UploadArtifactScreen>
     );
   }
 
-  uploadImage() async {
+  Future<bool> uploadImage() async {
 
-    for(int i=0;i<imageList.length;i++)
-      {
+    for (int i = 0; i < imageList.length; i++) {
 
-        APIDialog.showAlertDialog(context, 'Uploading image...');
+      try {
 
+        APIDialog.showAlertDialog(
+          context,
+          'Uploading image ${i + 1}/${imageList.length}...',
+        );
+
+        final file = imageList[i];
 
         FormData formData = FormData.fromMap({
-          "sheet_id": widget.sheetID,
-          "parameter_id": widget.paramID,
-          "sub_parameter_id": widget.subParamID,
-          "temp_audit_id":widget.tempAuditID,
-          "audit_id":widget.auditID,
-          "status":"1",
-          "totalFile":await MultipartFile.fromFile(imageList[i].path,filename:imageList[i].path.split('/').last),
 
+          "sheet_id": widget.sheetID,
+
+          "parameter_id": widget.paramID,
+
+          "sub_parameter_id": widget.subParamID,
+
+          "temp_audit_id": widget.tempAuditID,
+
+          "audit_id": widget.auditID,
+
+          "status": "1",
+
+          "totalFile":
+          await MultipartFile.fromFile(
+            file.path,
+            filename: file.path.split('/').last,
+          ),
         });
-        print(formData.fields);
+
         Dio dio = Dio();
-        dio.options.headers['Content-Type'] = 'multipart/form-data';
-        dio.options.headers['Authorizations'] = AppModel.token;
-        print(AppConstant.appBaseURL + "storeArtifact");
-        var response = await dio.post(AppConstant.appBaseURL + "storeArtifact",
-            data: formData);
-        log(response.data.toString());
-        //var responseJSON = jsonDecode(response.data.toString());
-        Navigator.pop(context);
+
+        dio.options.headers['Content-Type'] =
+        'multipart/form-data';
+
+        dio.options.headers['Authorizations'] =
+            AppModel.token;
+
+        final response = await dio.post(
+          AppConstant.appBaseURL + "storeArtifact",
+          data: formData,
+        );
+
+        log(
+          "Image Upload Response: ${response.data}",
+        );
+
+        // Close ONLY upload dialog
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
+
         if (response.data['status'] == 1) {
 
-          var formData = {
-            "sheet_id": widget.sheetID,
-            "parameter_id": widget.paramID,
-            "sub_parameter_id": widget.subParamID,
-            "imagePath":imageList[i].path.toString()
+          // Save local information if required
+          final savedData = {
 
+            "sheet_id": widget.sheetID,
+
+            "parameter_id": widget.paramID,
+
+            "sub_parameter_id":
+            widget.subParamID,
+
+            "imagePath":
+            file.path,
           };
 
+          AppModel.setRebuttalData(
+            savedData,
+          );
 
-          AppModel.setRebuttalData(formData);
-          if(i==imageList.length-1)
-            {
-              Toast.show(response.data['message'].toString(),
-                  duration: Toast.lengthLong,
-                  gravity: Toast.bottom,
-                  backgroundColor: Colors.green);
-              Navigator.pop(context);
-            }
+        } else if (
+        response.data['message']
+            .toString() ==
+            "User not found") {
+
+          await _logOut(context);
+
+          return false;
+
+        } else {
+
+          Toast.show(
+            response.data['message']
+                .toString(),
+            duration: Toast.lengthLong,
+            gravity: Toast.bottom,
+            backgroundColor: Colors.red,
+          );
+
+          return false;
         }
-        else if(response.data['message'].toString()=="User not found")
-          {
-            _logOut(context);
-          }
-        else {
-          Toast.show(response.data['message'].toString(),
-              duration: Toast.lengthLong,
-              gravity: Toast.bottom,
-              backgroundColor: Colors.red);
+
+      } catch (e) {
+
+        // Close upload dialog
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
         }
+
+        log(
+          "Image upload error: $e",
+        );
+
+        Toast.show(
+          "Unable to upload image",
+          duration: Toast.lengthLong,
+          gravity: Toast.bottom,
+          backgroundColor: Colors.red,
+        );
+
+        return false;
       }
+    }
+
+    return true;
+  }
+  Future<bool> uploadAudio() async {
+
+    for (int i = 0; i < audioList.length; i++) {
+
+      final audio = audioList[i];
+
+      if (audio.path == null ||
+          audio.path!.isEmpty) {
+        continue;
+      }
+
+      try {
+
+        APIDialog.showAlertDialog(
+          context,
+          'Uploading audio ${i + 1}/${audioList.length}...',
+        );
+
+        FormData formData = FormData.fromMap({
+
+          "sheet_id":
+          widget.sheetID,
+
+          "parameter_id":
+          widget.paramID,
+
+          "sub_parameter_id":
+          widget.subParamID,
+
+          "temp_audit_id":
+          widget.tempAuditID,
+
+          "audit_id":
+          widget.auditID,
+
+          "status":
+          "1",
+
+          "totalFile":
+          await MultipartFile.fromFile(
+            audio.path!,
+            filename: audio.name,
+          ),
+        });
+
+        Dio dio = Dio();
+
+        dio.options.headers['Content-Type'] =
+        'multipart/form-data';
+
+        dio.options.headers['Authorizations'] =
+            AppModel.token;
+
+        final response = await dio.post(
+          AppConstant.appBaseURL +
+              "storeArtifact",
+          data: formData,
+        );
+
+        log(
+          "Audio Upload Response: ${response.data}",
+        );
+
+        // Close ONLY upload dialog
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
+
+        if (response.data['status'] == 1) {
+
+          Toast.show(
+            "Audio uploaded successfully",
+            duration: Toast.lengthLong,
+            gravity: Toast.bottom,
+            backgroundColor: Colors.green,
+          );
+
+        } else if (
+        response.data['message']
+            .toString() ==
+            "User not found") {
+
+          await _logOut(context);
+
+          return false;
+
+        } else {
+
+          Toast.show(
+            response.data['message']
+                .toString(),
+            duration: Toast.lengthLong,
+            gravity: Toast.bottom,
+            backgroundColor: Colors.red,
+          );
+
+          return false;
+        }
+
+      } catch (e) {
+
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
+
+        log(
+          "Audio upload error: $e",
+        );
+
+        Toast.show(
+          "Unable to upload audio",
+          duration: Toast.lengthLong,
+          gravity: Toast.bottom,
+          backgroundColor: Colors.red,
+        );
+
+        return false;
+      }
+    }
+
+    return true;
+  }
+  void saveAudio() {
+
+    for (final audio in audioList) {
+
+      if (audio.path == null) {
+        continue;
+      }
+
+      final data = {
+
+        "sheet_id":
+        widget.sheetID,
+
+        "parameter_id":
+        widget.paramID,
+
+        "sub_parameter_id":
+        widget.subParamID,
+
+        "filePath":
+        audio.path!,
+
+        "fileType":
+        "audio",
+
+        "fileName":
+        audio.name,
+      };
+
+      AppModel.setRebuttalData(data);
+    }
+  }
+  void saveAllArtifacts() {
+
+    saveImage();
+
+    saveAudio();
+
+    Toast.show(
+      "Artifacts saved successfully!",
+      duration: Toast.lengthLong,
+      gravity: Toast.bottom,
+      backgroundColor: Colors.green,
+    );
+
+    Navigator.pop(context);
   }
 
 
@@ -468,5 +1058,66 @@ class ArtifactState extends State<UploadArtifactScreen>
         context,
         MaterialPageRoute(builder: (context) => LoginScreen()),
             (Route<dynamic> route) => false);
+  }
+
+  Future<void> uploadAllArtifacts() async {
+
+    if (imageList.isEmpty &&
+        audioList.isEmpty) {
+
+      Toast.show(
+        "Please select at least one image or audio file",
+        duration: Toast.lengthLong,
+        gravity: Toast.bottom,
+        backgroundColor: Colors.red,
+      );
+
+      return;
+    }
+
+    bool success = true;
+
+    // ---------------------------------------------
+    // UPLOAD IMAGES
+    // ---------------------------------------------
+
+    if (imageList.isNotEmpty) {
+
+      success = await uploadImage();
+
+      if (!success) {
+        return;
+      }
+    }
+
+    // ---------------------------------------------
+    // UPLOAD AUDIO
+    // ---------------------------------------------
+
+    if (audioList.isNotEmpty) {
+
+      success = await uploadAudio();
+
+      if (!success) {
+        return;
+      }
+    }
+
+    // ---------------------------------------------
+    // EVERYTHING UPLOADED
+    // ---------------------------------------------
+
+    if (!mounted) {
+      return;
+    }
+
+    Toast.show(
+      "All artifacts uploaded successfully",
+      duration: Toast.lengthLong,
+      gravity: Toast.bottom,
+      backgroundColor: Colors.green,
+    );
+
+    Navigator.pop(context);
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:qaudit_tata_flutter/network/Utils.dart';
+import 'package:qaudit_tata_flutter/view/dynamic_survey/dynamic_survey_screen.dart';
 import 'package:qaudit_tata_flutter/view/home_screen.dart';
 import 'package:qaudit_tata_flutter/view/sunstone_module/qa_home_screen_sunstone.dart';
 
@@ -79,4 +80,8 @@ class SplashState extends State<SplashScreen>
                 () => Navigator.of(context).pushReplacement(MaterialPageRoute(
                 builder: (BuildContext context) => LoginScreen())));
       }
-}}
+}
+
+
+
+}

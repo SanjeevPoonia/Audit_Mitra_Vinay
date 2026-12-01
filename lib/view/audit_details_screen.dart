@@ -26,9 +26,8 @@ import 'home_screen.dart';
 
 class AuditDetailsScreen extends StatefulWidget {
   final String auditID;
-
-  AuditDetailsScreen(this.auditID);
-
+  final String sheetType;
+  AuditDetailsScreen(this.auditID,this.sheetType);
   AuditFormState createState() => AuditFormState();
 }
 
@@ -144,6 +143,8 @@ class AuditFormState extends State<AuditDetailsScreen> {
 
   String current_showing="";
 
+  late Map<String, BasicFieldConfig> currentConfig;
+
   @override
   Widget build(BuildContext context) {
     ToastContext().init(context);
@@ -210,7 +211,7 @@ class AuditFormState extends State<AuditDetailsScreen> {
                                         child: Row(
                                           children: [
                                             SizedBox(width: 10),
-                                            Text("Test Sheet",
+                                            Text("Collection | ${currentConfig['agency']!.title.toString().replaceAll("*", "")}",
                                                 style: TextStyle(
                                                   fontSize: 15,
                                                   fontWeight: FontWeight.w600,
@@ -224,11 +225,10 @@ class AuditFormState extends State<AuditDetailsScreen> {
                                         () {
 
                                         },
-                                        "Agency*",
+                                        currentConfig["agency"]!.title,
                                         selectedAgencyIndex == 9999
                                             ? ""
-                                            : agencyList[selectedAgencyIndex]["agency_id"].toString()+" "+agencyList[
-                                                selectedAgencyIndex]["name"],
+                                            : agencyList[selectedAgencyIndex]["name"],
                                         selectedAgencyIndex == 9999
                                             ? Colors.black.withOpacity(0.7)
                                             : Colors.black,
@@ -484,14 +484,14 @@ class AuditFormState extends State<AuditDetailsScreen> {
                                                           : Colors.black),
                                                   SizedBox(height: 12),
                                                   TextFieldWidgetNew(
-                                                      "Agency Name",
+                                                      "${currentConfig["agency"]!.title.toString().replaceAll("*", "")} Name",
                                                       "",
                                                       agencyNameController,
                                                       enabled: false),
                                                   SizedBox(height: 12),
                                                   TextFieldWidgetNew(
-                                                      "Agency Manager",
-                                                      "Enter Manager",
+                                                      currentConfig["owner"]!.title,
+                                                      currentConfig["owner"]!.hint,
                                                       enabled: false,
                                                       agencyManagerNameController),
                                                   SizedBox(height: 12),
@@ -500,7 +500,7 @@ class AuditFormState extends State<AuditDetailsScreen> {
                                                         const EdgeInsets.only(
                                                             left: 12),
                                                     child: Text(
-                                                        "Agency Mobile Number",
+                                                        currentConfig["mobile"]!.title,
                                                         style: TextStyle(
                                                           fontSize: 12,
                                                           fontWeight:
@@ -543,7 +543,7 @@ class AuditFormState extends State<AuditDetailsScreen> {
                                                         ),
                                                         isExpanded: true,
                                                         hint: Text(
-                                                            'Select Agency Mobile No.',
+                                                            currentConfig["mobile"]!.hint,
                                                             style: TextStyle(
                                                               fontSize: 12,
                                                               fontWeight:
@@ -577,7 +577,7 @@ class AuditFormState extends State<AuditDetailsScreen> {
                                                     padding:
                                                         const EdgeInsets.only(
                                                             left: 12),
-                                                    child: Text("Agency Email",
+                                                    child: Text(currentConfig["email"]!.title,
                                                         style: TextStyle(
                                                           fontSize: 12,
                                                           fontWeight:
@@ -620,7 +620,7 @@ class AuditFormState extends State<AuditDetailsScreen> {
                                                         ),
                                                         isExpanded: true,
                                                         hint: Text(
-                                                            'Select Agency Email',
+                                                            currentConfig["email"]!.hint,
                                                             style: TextStyle(
                                                               fontSize: 12,
                                                               fontWeight:
@@ -651,7 +651,7 @@ class AuditFormState extends State<AuditDetailsScreen> {
                                                   ),
                                                   SizedBox(height: 12),
                                                   TextFieldWidgetMultiLine(
-                                                      "Agency Address",
+                                                      "${currentConfig["agency"]!.title.toString().replaceAll("*","")} Address",
                                                       "-",
                                                       agencyAddressController,
                                                       enabled: false),
@@ -1359,6 +1359,10 @@ class AuditFormState extends State<AuditDetailsScreen> {
                                                                                   SizedBox(width: 8),
                                                                                 ],
                                                                               ),
+                                                                              SizedBox(height: 10,),
+                                                                              buildClosureMeetingDisplay(
+                                                                                questionList[pos]["subparameter"][index],
+                                                                              ),
                                                                               SizedBox(height: 22),
                                                                             ],
                                                                           );
@@ -1697,10 +1701,12 @@ class AuditFormState extends State<AuditDetailsScreen> {
   }
   checkValidations(String methodType) {
     if (selectedAgencyIndex == 9999) {
-      Toast.show("Please select a Agency",
-          duration: Toast.lengthLong,
-          gravity: Toast.bottom,
-          backgroundColor: Colors.red);
+      Toast.show(
+        "Please select ${currentConfig["agency"]!.title.replaceAll("*", "")}",
+        duration: Toast.lengthLong,
+        gravity: Toast.bottom,
+        backgroundColor: Colors.red,
+      );
     } else if (selectedAuditCycle == null) {
       Toast.show("Please select a Audit cycle",
           duration: Toast.lengthLong,
@@ -1766,8 +1772,8 @@ class AuditFormState extends State<AuditDetailsScreen> {
   }
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
+    currentConfig = sheetConfigurations[widget.sheetType] ?? sheetConfigurations["agency"]!;
     checkInternet();
 
   }
@@ -1791,7 +1797,10 @@ class AuditFormState extends State<AuditDetailsScreen> {
       agencyList.clear();
     }
 
-    var requestModel = {"location": "kolkata"};
+    var requestModel = {
+      "location": "kolkata",
+      "sheet_type":widget.sheetType
+    };
 
     print(requestModel);
 
@@ -1828,6 +1837,7 @@ class AuditFormState extends State<AuditDetailsScreen> {
       "agency_id": agencySearchController.text.toString().length == 0
           ? agencyList[selectedAgencyIndex]["id"].toString()
           : filteredAgencyList[selectedAgencyIndex]["id"].toString(),
+      "sheet_type":widget.sheetType
     };
 
     print(requestModel);
@@ -1945,7 +1955,10 @@ class AuditFormState extends State<AuditDetailsScreen> {
     setState(() {
       isLoading = true;
     });
-    var requestModel = {"qm_sheet_id": ""};
+    var requestModel = {
+      "qm_sheet_id": "",
+      "sheet_type":widget.sheetType
+    };
 
     print(requestModel);
 
@@ -1995,7 +2008,8 @@ class AuditFormState extends State<AuditDetailsScreen> {
   }
   fetchUserList() async {
     ApiBaseHelper helper = ApiBaseHelper();
-    var response = await helper.get('formet_user_list', context);
+    var request={};
+    var response = await helper.getWithHeader('formet_user_list',request, context);
     var responseJSON = json.decode(response.body);
     Map<String, dynamic> data = responseJSON["details"];
     List<String> keysList = [];
@@ -2016,7 +2030,8 @@ class AuditFormState extends State<AuditDetailsScreen> {
       isLoading=true;
     });
     var data = {
-      "audit_id":widget.auditID
+      "audit_id":widget.auditID,
+      "sheet_type":widget.sheetType,
     };
     print(data);
 
@@ -2098,7 +2113,8 @@ class AuditFormState extends State<AuditDetailsScreen> {
       });
     }
 
-    fetchAgencies(auditDetails["agency_id"].toString());
+
+    fetchAgencies(auditDetails[getSheetTypeIdParamName()].toString());
     fetchAuditCycleList(auditDetails["audit_cycle_id"].toString());
 
     selectedDate=auditDetails["audit_date_by_aud"].toString();
@@ -2120,7 +2136,8 @@ class AuditFormState extends State<AuditDetailsScreen> {
   }
   fetchUserListEdit(String? level3ID,String? level4ID,String? level5ID) async {
     ApiBaseHelper helper = ApiBaseHelper();
-    var response = await helper.get('formet_user_list', context);
+    var request={};
+    var response = await helper.getWithHeader('formet_user_list',request, context);
     var responseJSON = json.decode(response.body);
     Map<String, dynamic> data = responseJSON["details"];
     Map<String, dynamic> dataLevel5={};
@@ -2239,6 +2256,7 @@ class AuditFormState extends State<AuditDetailsScreen> {
     APIDialog.showAlertDialog(context, "Please wait.Calculating Score ...");
     var requestModel = {
       "audit_id": widget.auditID,
+      "sheet_type":widget.sheetType
 
     };
     print("Request Model $requestModel");
@@ -2276,6 +2294,290 @@ class AuditFormState extends State<AuditDetailsScreen> {
           backgroundColor: Colors.red);
     }
   }
+  Map<String, Map<String, BasicFieldConfig>> sheetConfigurations = {
+
+    "agency": {
+      "agency": BasicFieldConfig(
+        title: "Agency *",
+        hint: "Select Agency",
+        required: true,
+      ),
+      "owner": BasicFieldConfig(
+        title: "Agency Owner *",
+        hint: "Enter Agency Owner",
+        required: true,
+      ),
+      "mobile": BasicFieldConfig(
+        title: "Agency Mobile Number",
+        hint: "Select Mobile",
+      ),
+      "email": BasicFieldConfig(
+        title: "Agency Email",
+        hint: "Select Email",
+      ),
+    },
+
+    "branch": {
+      "agency": BasicFieldConfig(
+        title: "Branch *",
+        hint: "Select Branch",
+        required: true,
+      ),
+      "owner": BasicFieldConfig(
+        title: "Branch Manager *",
+        hint: "Enter Branch Manager",
+        required: true,
+      ),
+      "mobile": BasicFieldConfig(
+        title: "Branch Mobile Number",
+        hint: "Select Mobile",
+      ),
+      "email": BasicFieldConfig(
+        title: "Branch Email",
+        hint: "Select Email",
+      ),
+    },
+
+    "yard": {
+      "agency": BasicFieldConfig(
+        title: "Yard *",
+        hint: "Select Yard",
+        required: true,
+      ),
+      "owner": BasicFieldConfig(
+        title: "Yard Incharge *",
+        hint: "Enter Yard Incharge",
+        required: true,
+      ),
+      "mobile": BasicFieldConfig(
+        title: "Yard Mobile Number",
+        hint: "Select Mobile",
+      ),
+      "email": BasicFieldConfig(
+        title: "Yard Email",
+        hint: "Select Email",
+      ),
+    },
+
+    "agency_repo": {
+      "agency": BasicFieldConfig(
+        title: "Agency Repo *",
+        hint: "Select Agency Repo",
+        required: true,
+      ),
+      "owner": BasicFieldConfig(
+        title: "Agency Repo Manager",
+        hint: "Enter Manager",
+      ),
+      "mobile": BasicFieldConfig(
+        title: "Agency Repo Mobile Number",
+        hint: "Select Mobile",
+      ),
+      "email": BasicFieldConfig(
+        title: "Agency Repo Email",
+        hint: "Select Email",
+      ),
+    },
+
+    "branch_repo": {
+      "agency": BasicFieldConfig(
+        title: "Branch Repo *",
+        hint: "Select Branch Repo",
+        required: true,
+      ),
+      "owner": BasicFieldConfig(
+        title: "Branch Repo Manager",
+        hint: "Enter Manager",
+      ),
+      "mobile": BasicFieldConfig(
+        title: "Branch Repo Mobile Number",
+        hint: "Select Mobile",
+      ),
+      "email": BasicFieldConfig(
+        title: "Branch Repo Email",
+        hint: "Select Email",
+      ),
+    },
+
+    "yard_repo": {
+      "agency": BasicFieldConfig(
+        title: "Yard Repo *",
+        hint: "Select Yard Repo",
+        required: true,
+      ),
+      "owner": BasicFieldConfig(
+        title: "Yard Repo Manager",
+        hint: "Enter Manager",
+      ),
+      "mobile": BasicFieldConfig(
+        title: "Yard Repo Mobile Number",
+        hint: "Select Mobile",
+      ),
+      "email": BasicFieldConfig(
+        title: "Yard Repo Email",
+        hint: "Select Email",
+      ),
+    },
+  };
+  String getSheetTypeIdParamName() {
+
+    switch (widget.sheetType) {
+
+      case "agency":
+        return "agency_id";
+
+      case "branch":
+        return "branch_id";
+
+      case "yard":
+        return "yard_id";
+
+      case "agency_repo":
+        return "agency_repo_id";
+
+      case "branch_repo":
+        return "branch_repo_id";
+
+      case "yard_repo":
+        return "yard_repo_id";
+
+      default:
+        return "agency_id";
+    }
+  }
+  Widget buildClosureMeetingDisplay(
+      Map<String, dynamic> subParameter) {
+
+    final closureStatus =
+        subParameter["closure_status"]?.toString() ??
+            subParameter["clouser_status"]?.toString() ??
+            "";
+
+    final closureRemark =
+        subParameter["closure_remark"]?.toString() ??
+            subParameter["clouser_remark"]?.toString() ??
+            "";
+
+    final closureTimeline =
+        subParameter["closure_timeline"]?.toString() ??
+            subParameter["clouser_timeline"]?.toString() ??
+            "";
+
+    // Nothing to show
+    if (closureStatus.isEmpty &&
+        closureRemark.isEmpty &&
+        closureTimeline.isEmpty) {
+      return const SizedBox();
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(
+        left: 4,
+        right: 4,
+        bottom: 12,
+      ),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.orange.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: Colors.orange.withOpacity(0.5),
+          width: 0.7,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          Row(
+            children: const [
+              Icon(
+                Icons.handshake_outlined,
+                size: 18,
+                color: Colors.deepOrange,
+              ),
+              SizedBox(width: 6),
+              Text(
+                "Closure Meeting",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.deepOrange,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 10),
+
+          if (closureStatus.isNotEmpty)
+            _closureDisplayRow(
+              "Closure Status",
+              closureStatus,
+            ),
+
+          if (closureRemark.isNotEmpty)
+            _closureDisplayRow(
+              "Closure Remark",
+              closureRemark,
+            ),
+
+          if (closureTimeline.isNotEmpty)
+            _closureDisplayRow(
+              "Timeline",
+              closureTimeline,
+            ),
+        ],
+      ),
+    );
+  }
+  Widget _closureDisplayRow(
+      String title,
+      String value) {
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: Colors.black.withOpacity(0.6),
+            ),
+          ),
+
+          const SizedBox(height: 3),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 9,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: Colors.grey.shade300,
+              ),
+            ),
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
 }
 class resultSeries{
@@ -2285,4 +2587,17 @@ class resultSeries{
   String percentage;
 
   resultSeries(this.paramName, this.scorable, this.score, this.percentage);
+}
+class BasicFieldConfig {
+  final String title;
+  final String hint;
+  final bool required;
+  final bool visible;
+
+  const BasicFieldConfig({
+    required this.title,
+    required this.hint,
+    this.required = false,
+    this.visible = true,
+  });
 }

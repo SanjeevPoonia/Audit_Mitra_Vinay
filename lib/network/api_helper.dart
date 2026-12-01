@@ -23,6 +23,7 @@ class ApiBaseHelper {
         'Content-Type': 'application/json',
         'Accept':'application/json',
         'X-Requested-With':'XMLHttpRequest'
+        ''
       });
       var decodedJson=jsonDecode(response.body.toString());
       print(decodedJson);

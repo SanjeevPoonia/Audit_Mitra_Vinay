@@ -204,6 +204,45 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
             ),
           ],
         ),
+        floatingActionButton: showResultLayout?
+        SizedBox(
+          width: MediaQuery.of(context).size.width - 28,
+          height: 56,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF5B5FEF),
+              elevation: 8,
+              shadowColor: Colors.black26,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+            ),
+            onPressed: () {
+              submitAudit();
+            },
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  "Submit Audit",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(width: 8),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Colors.white,
+                ),
+              ],
+            ),
+          ),
+        )
+            : null,
+        floatingActionButtonLocation:
+        FloatingActionButtonLocation.centerFloat,
       ),
     );
   }
@@ -2923,6 +2962,10 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
             "qm_sheet_sub_parameter"]
             [index]["critical"] ??
                 0;
+
+        String setRemark=questionList[pos]['qm_sheet_sub_parameter'][index]['satisfactory_remark']?.toString()??"";
+        String unsetRemark=questionList[pos]['qm_sheet_sub_parameter'][index]['unsatisfactory_remark']?.toString()??"";
+
         String details=questionList[pos]["qm_sheet_sub_parameter"][index]["details"] ?? "";
         print("*************Details**************$details");
 
@@ -2946,6 +2989,22 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
               criticalTitle);
         }
 
+        final String? selectedAnswer = dropdownSelectionList[pos][index];
+        Color questionBackgroundColor = Colors.white;
+        if (selectedAnswer == satisTitle) {
+          questionBackgroundColor = const Color(0xFFE8F5E9); // Light Green
+        } else if (selectedAnswer == unsetTitle) {
+          questionBackgroundColor = const Color(0xFFFFEBEE); // Light Red
+        } else if (selectedAnswer == naTitle) {
+          questionBackgroundColor = const Color(0xFFF1F2F4); // Light Gray
+        }
+
+        final bool isNASelected = selectedAnswer == naTitle;
+
+        final Color disabledColor = const Color(0xFFE5E7EB);
+        final Color disabledTextColor = const Color(0xFF9CA3AF);
+
+
         return Container(
 
           margin:
@@ -2957,21 +3016,17 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
           const EdgeInsets.all(
               16),
 
-          decoration:
-          BoxDecoration(
-
-            color:
-            const Color(
-                0xFFF9FAFB),
-
-            borderRadius:
-            BorderRadius
-                .circular(
-                22),
-
+          decoration: BoxDecoration(
+            color: questionBackgroundColor,
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: const Color(
-                  0xFFE5E7EB),
+              color: selectedAnswer == satisTitle
+                  ? Colors.green.withOpacity(0.25)
+                  : selectedAnswer == unsetTitle
+                  ? Colors.red.withOpacity(0.25)
+                  : selectedAnswer == naTitle
+                  ? Colors.grey.withOpacity(0.1)
+                  : const Color(0xFFE5E7EB),
             ),
           ),
 
@@ -3105,8 +3160,7 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
                 decoration:
                 BoxDecoration(
 
-                  color:
-                  Colors.white,
+                  color: isNASelected ? disabledColor : Colors.white,
 
                   borderRadius:
                   BorderRadius
@@ -3130,8 +3184,12 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
                     true,
 
                     hint:
-                    const Text(
+                     Text(
                       "Choose Type",
+                      style: TextStyle(
+                      color: isNASelected
+                      ? disabledTextColor
+                          : Colors.grey,),
                     ),
 
                     value:
@@ -3147,11 +3205,19 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
                         14,
                       ),
                     ),
+                    style: TextStyle(
+                      color: isNASelected
+                          ? disabledTextColor
+                          : Colors.black87,
+                    ),
 
-                    iconStyleData:
-                    const IconStyleData(
-                      icon:
-                      Icon(Icons.keyboard_arrow_down_rounded),
+                    iconStyleData: IconStyleData(
+                      icon: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: isNASelected
+                            ? disabledTextColor
+                            : Colors.black54,
+                      ),
                     ),
 
                     items: answerList
@@ -3302,12 +3368,12 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
 
                 maxLines: 4,
 
-                style:
-                const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  fontWeight:
-                  FontWeight
-                      .w500,
+                  fontWeight: FontWeight.w500,
+                  color: isNASelected
+                      ? disabledTextColor
+                      : Colors.black87,
                 ),
 
                 decoration:
@@ -3315,11 +3381,17 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
 
                   hintText:
                   "Enter remark here",
+                  hintStyle: TextStyle(
+                    color: isNASelected
+                        ? disabledTextColor
+                        : Colors.grey,
+                  ),
 
                   filled: true,
 
-                  fillColor:
-                  Colors.white,
+                  fillColor: isNASelected
+                      ? disabledColor
+                      : Colors.white,
 
                   contentPadding:
                   const EdgeInsets
@@ -3391,12 +3463,13 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
                         elevation:
                         0,
 
-                        backgroundColor:
-                        const Color(
-                            0xFFF1F5F9),
+                        backgroundColor: isNASelected
+                            ? disabledColor
+                            : const Color(0xFFF1F5F9),
 
-                        foregroundColor:
-                        Colors.black,
+                        foregroundColor: isNASelected
+                            ? disabledTextColor
+                            : Colors.black,
 
                         shape:
                         RoundedRectangleBorder(
@@ -3471,9 +3544,13 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
                         elevation:
                         0,
 
-                        backgroundColor:
-                        const Color(
-                            0xFF5B5FEF),
+                        backgroundColor: isNASelected
+                            ? disabledColor
+                            : const Color(0xFF5B5FEF),
+
+                        foregroundColor: isNASelected
+                            ? disabledTextColor
+                            : Colors.white,
 
                         shape:
                         RoundedRectangleBorder(
@@ -3533,14 +3610,13 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
                       },
 
                       child:
-                      const Text(
+                       Text(
                         "Artifact",
-                        style:
-                        TextStyle(
-                          fontWeight:
-                          FontWeight.w700,
-                          color:
-                          Colors.white,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: isNASelected
+                              ? disabledTextColor
+                              : Colors.white,
                         ),
                       ),
                     ),
@@ -4061,10 +4137,10 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
 
                     dropdownSelectionList[i][j]
                         ==criticalTitle
-                    ||
+                    /*||
 
                     dropdownSelectionList[i][j]
-                        ==naTitle
+                        ==naTitle*/
             )
 
         ){
@@ -4614,10 +4690,6 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
     setState(() {});
   }
   Widget _showResultWidget() {
-
-
-
-
     return Column(
       children: [
 
@@ -4793,9 +4865,7 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
             ],
           ),
         ),
-
         const SizedBox(height: 14),
-
         /// PARAMETER LIST
         ListView.builder(
 
@@ -5001,9 +5071,7 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
             );
           },
         ),
-
         const SizedBox(height: 10),
-
         /// PILLAR HEADER
         Padding(
           padding: const EdgeInsets.symmetric(
@@ -5054,9 +5122,7 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
             ],
           ),
         ),
-
         const SizedBox(height: 14),
-
         /// PILLAR LIST
         ListView.builder(
 
@@ -5204,7 +5270,7 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
                         ),
                       ),
 
-                    /*  Expanded(
+                      /*  Expanded(
                         child:
                         _pillarInfoItem(
                           title:
@@ -5242,9 +5308,7 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
             );
           },
         ),
-
         const SizedBox(height: 18),
-
         /// FINAL SUMMARY CARD
         Container(
 
@@ -5324,9 +5388,7 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
             ],
           ),
         ),
-
         const SizedBox(height: 28),
-
         /// BACK BUTTON
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -5352,72 +5414,7 @@ class _qaMainAuditForm extends State<QaMainAuditFormScreen>{
             ),
           ),
         ),
-
-        const SizedBox(height: 12),
-
-        /// SUBMIT BUTTON
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-          ),
-
-          child: SizedBox(
-
-            width: double.infinity,
-            height: 58,
-
-            child: ElevatedButton(
-
-              style:
-              ElevatedButton.styleFrom(
-
-                backgroundColor:
-                const Color(0xFF5B5FEF),
-
-                elevation: 0,
-
-                shape:
-                RoundedRectangleBorder(
-                  borderRadius:
-                  BorderRadius.circular(
-                      20),
-                ),
-              ),
-
-              onPressed: () {
-                submitAudit();
-              },
-
-              child: const Row(
-                mainAxisAlignment:
-                MainAxisAlignment.center,
-
-                children: [
-
-                  Text(
-                    "Submit Audit",
-
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight:
-                      FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-
-                  SizedBox(width: 8),
-
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 30),
+        const SizedBox(height: 100),
       ],
     );
   }

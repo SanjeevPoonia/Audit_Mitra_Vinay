@@ -1490,6 +1490,14 @@ class _auditFormState extends State<AuditNewFormScreen> {
                                   int ispwd = questionList[pos]["subparameter"][index]["pwd"] ?? 0;
                                   int isper = questionList[pos]["subparameter"][index]["per"] ?? 0;
                                   int isCritical = questionList[pos]["subparameter"][index]["critical"] ?? 0;
+                                  String setRemark=questionList[pos]["subparameter"][index]["satisfactory_remark"]?.toString()??"";
+                                  String unsetRemark=questionList[pos]["subparameter"][index]["unsatisfactory_remark"]?.toString()??"";
+
+
+                                  print("*******set Remark ${questionList[pos]["subparameter"][index]["sub_parameter"]}");
+                                  print("*******set Remark $setRemark");
+                                  print("*******unsetset Remark $unsetRemark");
+
                                   if (isNA == 1) {
                                     answerList.add(naTitle);
                                   }
@@ -1575,7 +1583,8 @@ class _auditFormState extends State<AuditNewFormScreen> {
                                                   hint: Text('Choose Type', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.black.withOpacity(0.7),)),
                                                   items: answerList.map((item) => DropdownMenuItem<String>(value: item, child: Text(item, style: const TextStyle(fontSize: 14,),),)).toList(),
                                                   value: dropdownSelectionList[pos][index],
-                                                  onChanged: (value) {dropdownSelectionList[pos][index] = value as String;
+                                                  onChanged: (value) {
+                                                    dropdownSelectionList[pos][index] = value as String;
                                                     if (dropdownSelectionList[pos][index] == satisTitle) {
                                                       print("DDDD");
                                                       print(pos.toString());
@@ -1598,6 +1607,16 @@ class _auditFormState extends State<AuditNewFormScreen> {
                                                         scoreInPercentage[pos] = (scoredList[pos] * 100) / scorableList[pos];
                                                       }
                                                       removeTheItemWhenSatisSelected(paramId, subParamId);
+
+
+                                                        setState(() {
+                                                          controllerList[pos][index].text=setRemark;
+                                                        });
+
+
+
+
+
                                                     }
                                                     else if (dropdownSelectionList[pos][index] == unsetTitle) {
                                                       print("NO ANSWER SELEC");
@@ -1633,7 +1652,14 @@ class _auditFormState extends State<AuditNewFormScreen> {
                                                         }
                                                       }
 
+                                                        setState(() {
+                                                          controllerList[pos][index].text=unsetRemark;
+                                                        });
+
+
+
                                                       checkForUnSatSelection(paramId, questionList[pos]["subparameter"][index]["id"].toString(), dropdownSelectionList[pos][index].toString());
+
                                                     }
                                                     else if (dropdownSelectionList[pos][index] == criticalTitle) {
                                                       if (weightList[pos][index] == "") {
@@ -2058,8 +2084,7 @@ class _auditFormState extends State<AuditNewFormScreen> {
                                                   color: Colors.black
                                                       .withOpacity(0.7),
                                                 )),
-                                            controller: controllerList[pos]
-                                            [index]),
+                                            controller: controllerList[pos][index]),
                                       ),
                                       isShowRewriteRemark?Align(alignment: AlignmentGeometry.centerRight,child: ElevatedButton(
                                         style: ButtonStyle(
@@ -2267,6 +2292,12 @@ class _auditFormState extends State<AuditNewFormScreen> {
                                     applicableIssueList = prevRemarkList[unsetRemarkPosition].prevRemarkQuestList;
                                   }
 
+                                  String setRemark=questionList[pos]["qm_sheet_sub_parameter"][index]["satisfactory_remark"]?.toString()??"";
+                                  String unsetRemark=questionList[pos]["qm_sheet_sub_parameter"][index]["unsatisfactory_remark"]?.toString()??"";
+
+                                  print("*******set Remark ${questionList[pos]["qm_sheet_sub_parameter"][index]["sub_parameter"]}");
+                                  print("*******set Remark $setRemark");
+                                  print("*******unsetset Remark $unsetRemark");
                                   List<String> answerList = [];
                                   answerList.add(satisTitle);
                                   answerList.add(unsetTitle);
@@ -2390,6 +2421,12 @@ class _auditFormState extends State<AuditNewFormScreen> {
                                                       if (scorableList[pos] == 0) {scoreInPercentage[pos] = 0.0;
                                                       } else {scoreInPercentage[pos] = (scoredList[pos] * 100) / scorableList[pos];}
                                                       removeTheItemWhenSatisSelected(paramId, subParamId);
+
+                                                        setState(() {
+                                                          controllerList[pos][index]
+                                                              .text = setRemark;
+                                                        });
+
                                                     } else if (dropdownSelectionList[pos][index] == unsetTitle) {
                                                       if (weightList[pos][index] == "") {
                                                         scorableList[pos] = scorableList[pos] + int.parse(questionList[pos]["qm_sheet_sub_parameter"][index]["weight"].toString());
@@ -2412,10 +2449,18 @@ class _auditFormState extends State<AuditNewFormScreen> {
                                                           scoreInPercentage[pos] = (scoredList[pos] * 100) / scorableList[pos];
                                                         }
                                                       }
+
+                                                        setState(() {
+                                                          controllerList[pos][index].text=unsetRemark;
+                                                        });
+
                                                       checkForUnSatSelection(
                                                           paramId, questionList[pos]["qm_sheet_sub_parameter"][index]["id"].toString(),
                                                           dropdownSelectionList[pos][index].toString());
-                                                    } else if (dropdownSelectionList[pos][index] == criticalTitle) {
+
+
+
+                                                      } else if (dropdownSelectionList[pos][index] == criticalTitle) {
                                                       if (weightList[pos][index] == "") {
                                                         scorableList[pos] = scorableList[pos] +
                                                             int.parse(questionList[pos]["qm_sheet_sub_parameter"][index]["weight"].toString());
@@ -3519,13 +3564,47 @@ class _auditFormState extends State<AuditNewFormScreen> {
                   foregroundColor: MaterialStateProperty.all<Color>(
                       Colors.white), // background
                   backgroundColor: MaterialStateProperty.all<Color>(
+                      AppTheme.blueColor), // fore
+                  shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6.0),
+                      ))),
+              onPressed: () {
+                checkValidations('save');
+              },
+              child: const Text(
+                'SAVE',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+        Card(
+          elevation: 3,
+          margin: EdgeInsets.only(left: 10),
+          shadowColor: Colors.grey,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(6.0),
+          ),
+          child: Container(
+            height: 44,
+            child: ElevatedButton(
+              style: ButtonStyle(
+                  foregroundColor: MaterialStateProperty.all<Color>(
+                      Colors.white), // background
+                  backgroundColor: MaterialStateProperty.all<Color>(
                       AppTheme.themeColor), // fore
                   shape: MaterialStateProperty.all<RoundedRectangleBorder>(
                       RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6.0),
                   ))),
               onPressed: () {
-                checkValidations();
+                checkValidations('submit');
               },
               child: const Text(
                 'SUBMIT',
@@ -3547,17 +3626,14 @@ class _auditFormState extends State<AuditNewFormScreen> {
     questionCurrentPosition = questionCurrentPosition + 1;
     setState(() {});
   }
-
   void saveBasicDetails() {
     showBasicLayout = false;
     setState(() {});
   }
-
   void showResultLayoutFunction() {
     showResultLayout = true;
     setState(() {});
   }
-
   void selectAgencyBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -3807,7 +3883,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
       },
     );
   }
-
   fetchAgencyDetails() async {
     APIDialog.showAlertDialog(context, "Please wait...");
     var requestModel = {
@@ -3897,7 +3972,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     setState(() {});
   }
-
   Future<void> _getCurrentPosition() async {
     FocusScope.of(context).unfocus();
     APIDialog.showAlertDialog(context, "Fetching Location..");
@@ -3931,7 +4005,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
       Navigator.pop(context);
     });
   }
-
   Future<bool> _handleLocationPermission() async {
     bool serviceEnabled;
     LocationPermission permission;
@@ -3973,7 +4046,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     return true;
   }
-
   _showPermissionCustomDialog() {
     showDialog(
         context: context,
@@ -4064,7 +4136,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
           );
         });
   }
-
   fetchAgenciesEdit(String agencyID) async {
     print("Agency Id : $agencyID");
     if (agencyList.length != 0) {
@@ -4092,7 +4163,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
     setState(() {});
     fetchAgencyDetails();
   }
-
   fetchProductsEdit(String agencyID, String productID) async {
     if (productList.length != 0) {
       productList.clear();
@@ -4102,6 +4172,7 @@ class _auditFormState extends State<AuditNewFormScreen> {
     var requestModel = {
       "type": "agency",
       "id": agencyID,
+      "audit_id":widget.auditID,
     };
 
     print(requestModel);
@@ -4129,7 +4200,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     setState(() {});
   }
-
   fetchSubProductsEdit(String productID) async {
     if (subProductList.length != 0) {
       subProductList.clear();
@@ -4151,10 +4221,10 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     setState(() {});
   }
-
   fetchUserListEdit(String? level3ID, String? level4ID, String? level5ID) async {
     ApiBaseHelper helper = ApiBaseHelper();
-    var response = await helper.get('formet_user_list', context);
+    var request={};
+    var response = await helper.getWithHeader('formet_user_list',request, context);
     var responseJSON = json.decode(response.body);
     Map<String, dynamic> data = responseJSON["details"];
     Map<String, dynamic> dataLevel5 = {};
@@ -4239,7 +4309,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     setState(() {});
   }
-
   fetchAuditCycleListEdit(String selectedAuditID) async {
     var requestModel = {};
     ApiBaseHelper helper = ApiBaseHelper();
@@ -4260,7 +4329,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
     print(responseJSON);
     setState(() {});
   }
-
   fetchCities() async {
     setState(() {
       isLoading = true;
@@ -4339,7 +4407,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
     print(responseJSON);
     setState(() {});
   }
-
   fetchAgencies() async {
     if (agencyList.length != 0) {
       agencyList.clear();
@@ -4358,7 +4425,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
     agencyList = responseJSON["details"];
     setState(() {});
   }
-
   fetchAuditCycleList() async {
     var requestModel = {};
     ApiBaseHelper helper = ApiBaseHelper();
@@ -4380,10 +4446,10 @@ class _auditFormState extends State<AuditNewFormScreen> {
     print(responseJSON);
     setState(() {});
   }
-
   fetchUserList() async {
     ApiBaseHelper helper = ApiBaseHelper();
-    var response = await helper.get('formet_user_list', context);
+    var request={};
+    var response = await helper.getWithHeader('formet_user_list',request, context);
     var responseJSON = json.decode(response.body);
     Map<String, dynamic> data = responseJSON["details"];
     Map<String, dynamic> dataLevel5 = responseJSON["Level_5"];
@@ -4438,7 +4504,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     setState(() {});
   }
-
   fetchAllocatedModule() async {
     APIDialog.showAlertDialog(context, "Please wait.Checking ...");
     var requestModel = {
@@ -4477,7 +4542,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
           backgroundColor: Colors.red);
     }
   }
-
   checkValidationForBasic() {
     if (selectedAgencyIndex == 9999) {
       Toast.show("Please select a Agency",
@@ -4510,7 +4574,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
       _saveBasicDetailsForm();
     }
   }
-
   bool checkLevelsValidation() {
     ToastContext().init(context);
     bool validation = true;
@@ -4539,7 +4602,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     return validation;
   }
-
   _saveBasicDetailsForm() async {
     APIDialog.showAlertDialog(context, "Saving Basic Details...");
     String auditCycleID = "";
@@ -4665,8 +4727,7 @@ class _auditFormState extends State<AuditNewFormScreen> {
           backgroundColor: Colors.red);
     }
   }
-
-  checkValidations() {
+  checkValidations(String type) {
     ToastContext().init(context);
     /*String idDummy = "133";
     String idDummyStaging = "131";
@@ -4733,16 +4794,19 @@ class _auditFormState extends State<AuditNewFormScreen> {
     print("OTP Required ids $otpQuestionIds");
     print(collectionManagerSelected.toString());
 
-    if (isOTPRequired) {
-      print("is OTP Required $isOTPRequired");
-      sendOTP("");
-    } else {
-      print("is OTP Not Required $isOTPRequired");
-      //prepareData("submit");
-      submitAudit();
+    if(type=='save'){
+      submitAudit(type);
+    }else{
+      if (isOTPRequired) {
+        print("is OTP Required $isOTPRequired");
+        sendOTP("");
+      } else {
+        print("is OTP Not Required $isOTPRequired");
+        //prepareData("submit");
+        submitAudit(type);
+      }
     }
   }
-
   sendOTP(String productID) async {
     APIDialog.showAlertDialog(context, "Sending OTP...");
     List<Map<String, dynamic>> parameterList = [];
@@ -4843,7 +4907,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     setState(() {});
   }
-
   void otpVerifyDialog(BuildContext context) {
     showDialog(
         context: context,
@@ -5042,7 +5105,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
           });
         });
   }
-
   void startTimer() {
     _start = 30;
     const oneSec = const Duration(seconds: 1);
@@ -5061,7 +5123,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
       },
     );
   }
-
   verifyOTP() async {
     APIDialog.showAlertDialog(context, "Verifying OTP...");
 
@@ -5093,7 +5154,7 @@ class _auditFormState extends State<AuditNewFormScreen> {
         sendOTPToCollectionManager(false);
       } else {
         //prepareData("submit");
-        submitAudit();
+        submitAudit('submit');
       }
 
       // AuditSubmit API
@@ -5106,7 +5167,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     setState(() {});
   }
-
   sendOTPToCollectionManager(bool resendOTP) async {
     APIDialog.showAlertDialog(context, "Sending OTP...");
     List<Map<String, dynamic>> parameterList = [];
@@ -5206,7 +5266,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     setState(() {});
   }
-
   void otpVerifyDialogManager(BuildContext context) {
     showDialog(
         context: context,
@@ -5405,7 +5464,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
           });
         });
   }
-
   void startTimer2() {
     _start2 = 30;
     const oneSec = const Duration(seconds: 1);
@@ -5424,7 +5482,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
       },
     );
   }
-
   verifyOTPManager() async {
     APIDialog.showAlertDialog(context, "Verifying OTP...");
     String level1ID = "";
@@ -5456,7 +5513,7 @@ class _auditFormState extends State<AuditNewFormScreen> {
           duration: Toast.lengthLong,
           gravity: Toast.bottom,
           backgroundColor: Colors.green);
-      submitAudit();
+      submitAudit('submit');
       //prepareData("submit");
       // AuditSubmit API
     } else if (responseJSON["status"] == "invalid") {
@@ -5468,12 +5525,13 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     setState(() {});
   }
-  submitAudit() async {
+  submitAudit(String type) async {
 
-    APIDialog.showAlertDialog(context, "Submitting Audit...");
+    APIDialog.showAlertDialog(context, type=='save'?"Saving Audit...":"Submitting Audit...");
     //subparameter
     var requestModel = {
       "audit_id":AuditIdReal,
+      "status":type
     };
     log(json.encode(requestModel));
     ApiBaseHelper helper = ApiBaseHelper();
@@ -5484,12 +5542,11 @@ class _auditFormState extends State<AuditNewFormScreen> {
 
     if (responseJSON['status'].toString() == "1") {
       if (AppModel.rebuttalData.length != 0 && !widget.isEdit) {
-        Toast.show(
-            "Audit Submitted successfully!",
+        Toast.show(type=='save'?"Audit Saved successfully!":"Audit Submitted successfully!",
             duration: Toast.lengthLong,
             gravity: Toast.bottom,
             backgroundColor: Colors.green);
-        uploadImage("submit", responseJSON["audit_id"].toString());
+        uploadImage(type, responseJSON["audit_id"].toString());
       } else {
         Toast.show(responseJSON['message'],
             duration: Toast.lengthLong,
@@ -5504,7 +5561,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
           backgroundColor: Colors.red);
     }
   }
-
   prepareData(String methodType) async {
     if (level4IDs.isNotEmpty) {
       level4IDs.clear();
@@ -5823,7 +5879,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
           backgroundColor: Colors.red);
     }
   }
-
   uploadImage(String methodType, String auditID) async {
     List<dynamic> imageList = AppModel.rebuttalData;
     totalFiles = imageList.length;
@@ -5868,7 +5923,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
       }
     }
   }
-
   _logOut(BuildContext context) async {
     SharedPreferences preferences = await SharedPreferences.getInstance();
     await preferences.clear();
@@ -5882,7 +5936,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
         MaterialPageRoute(builder: (context) => LoginScreen()),
         (Route<dynamic> route) => false);
   }
-
   checkValidationsForQuestionWise(bool isLast) {
     bool flag = true;
     if (widget.isEdit) {
@@ -5967,7 +6020,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
       prepareDataForSave(isLast);
     }
   }
-
   prepareDataForSave(bool isLast) async {
     APIDialog.showAlertDialog(context, "Please wait.Saving ...");
     List<dynamic> parameterList = [];
@@ -6188,7 +6240,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
           backgroundColor: Colors.red);
     }
   }
-
   getResultFromServer() async {
     APIDialog.showAlertDialog(context, "Please wait.Calculating Score ...");
     var requestModel = {
@@ -6244,7 +6295,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
           backgroundColor: Colors.red);
     }
   }
-
   checkForUnSatSelection(String paramId, String subParamid, String observation) async {
     APIDialog.showAlertDialog(context, "Please wait.Checking ...");
     var requestModel = {
@@ -6496,8 +6546,6 @@ class _auditFormState extends State<AuditNewFormScreen> {
           backgroundColor: Colors.red);
     }
   }
-
-
 }
 
 class previousRemark {

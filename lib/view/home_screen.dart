@@ -11,6 +11,7 @@ import 'package:qaudit_tata_flutter/utils/app_modal.dart';
 import 'package:qaudit_tata_flutter/utils/app_theme.dart';
 import 'package:qaudit_tata_flutter/view/audit_form_screen.dart';
 import 'package:qaudit_tata_flutter/view/audit_newform_screen.dart';
+import 'package:qaudit_tata_flutter/view/tata_module/auditform_sheettype_screen.dart';
 import 'package:qaudit_tata_flutter/view/zoom_scaffold.dart' as MEN;
 
 import 'package:provider/provider.dart';
@@ -192,7 +193,16 @@ class LandingState extends State<HomeScreen> with TickerProviderStateMixin
                                                 ))),
                                         onPressed: () async{
 
+                                          //Sheet Type Form TATA
+                                         // Navigator.push(context,MaterialPageRoute(builder: (context)=>AuditFormSheetTypeScreen(auditList[pos]["id"].toString(),{},auditList[pos]["type"],false,"","")));
+
+                                          //Normal Audit Sheet
                                           Navigator.push(context,MaterialPageRoute(builder: (context)=>AuditNewFormScreen(auditList[pos]["id"].toString(),{},auditList[pos]["name"],false,"","")));
+
+
+
+
+                                         // RBL Audit SHeet
                                           //Navigator.push(context,MaterialPageRoute(builder: (context)=>AuditFormScreen(auditList[pos]["id"].toString(),{},auditList[pos]["name"],false,"","")));
 
 

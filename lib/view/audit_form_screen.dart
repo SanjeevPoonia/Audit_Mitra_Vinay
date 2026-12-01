@@ -6501,7 +6501,8 @@ class AuditFormState extends State<AuditFormScreen> {
 
   fetchUserList() async {
     ApiBaseHelper helper = ApiBaseHelper();
-    var response = await helper.get('formet_user_list', context);
+    var request={};
+    var response = await helper.getWithHeader('formet_user_list',request, context);
     var responseJSON = json.decode(response.body);
     Map<String, dynamic> data = responseJSON["details"];
     Map<String, dynamic> dataLevel5 = responseJSON["Level_5"];
@@ -6560,7 +6561,8 @@ class AuditFormState extends State<AuditFormScreen> {
   fetchUserListEdit(String? level3ID, String? level4ID,
       String? level5ID) async {
     ApiBaseHelper helper = ApiBaseHelper();
-    var response = await helper.get('formet_user_list', context);
+    var request={};
+    var response = await helper.getWithHeader('formet_user_list',request, context);
     var responseJSON = json.decode(response.body);
     Map<String, dynamic> data = responseJSON["details"];
     Map<String, dynamic> dataLevel5 = {};
